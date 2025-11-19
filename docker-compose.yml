@@ -1,0 +1,68 @@
+version: '3.8'
+
+services:
+  locust:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: locust-load-test
+    ports:
+      - "8089:8089"
+    # volumes:
+    #   # Mount custom locustfile (optional - uncomment to use)
+    #   # - ./custom_locustfile.py:/app/custom_locustfile.py:ro
+    #   # Mount directory with test data or additional files (optional)
+    #   # - ./tests:/app/tests:ro
+    environment:
+      # Target host URL (override the host in locustfile.py)
+      - TARGET_HOST=${TARGET_HOST:-}
+      # Additional Locust command-line options
+      # Example: -u 100 -r 10 (100 users, spawn rate 10)
+      - LOCUST_OPTS=${LOCUST_OPTS:-}
+      # Path to locustfile (default uses bundled locustfile.py)
+      - LOCUSTFILE_PATH=${LOCUSTFILE_PATH:-/app/locustfile.py}
+    # Uncomment to run in headless mode instead of Web UI
+    # command: locust -f "$LOCUSTFILE_PATH" --headless $LOCUST_OPTS
+    networks:
+      - locust-network
+
+networks:
+  locust-network:
+    driver: bridge
+
+# Example: Distributed Locust setup (master + workers)
+# Uncomment and customize as needed:
+#
+# services:
+#   locust-master:
+#     build:
+#       context: .
+#       dockerfile: Dockerfile
+#     container_name: locust-master
+#     ports:
+#       - "8089:8089"
+#     volumes:
+#       - ./locustfile.py:/app/locustfile.py:ro
+#     command: locust -f /app/locustfile.py --master --web-host 0.0.0.0
+#     networks:
+#       - locust-network
+#
+#   locust-worker:
+#     build:
+#       context: .
+#       dockerfile: Dockerfile
+#     container_name: locust-worker
+#     volumes:
+#       - ./locustfile.py:/app/locustfile.py:ro
+#     command: locust -f /app/locustfile.py --worker --master-host locust-master
+#     depends_on:
+#       - locust-master
+#     networks:
+#       - locust-network
+#     deploy:
+#       replicas: 2  # Number of worker instances
+#
+# networks:
+#   locust-network:
+#     driver: bridge
+
